@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>تحكم راوتر عمانتل — Omantel 5G/4G Controller</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <path d="M5 17.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-1Z" fill="#eef4ff"/>
+            <circle cx="8.5" cy="18" r="1" fill="#00d4ff"/>
+            <circle cx="11.5" cy="18" r="1" fill="#10b981"/>
+            <circle cx="14.5" cy="18" r="1" fill="#ff6b1a"/>
+            <path d="M8.8 11.8a4.5 4.5 0 0 1 6.4 0" stroke="#ff6b1a" stroke-width="2" stroke-linecap="round"/>
+            <path d="M6 8.8a8.5 8.5 0 0 1 12 0" stroke="#00d4ff" stroke-width="2" stroke-linecap="round"/>
+            <path d="M3.2 5.8a12.5 12.5 0 0 1 17.6 0" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title" id="hdrTitle">تحكم راوتر عمانتل</div>
+          <div class="brand-sub">
+            <span class="status-dot" id="hdrDot"></span>
+            <span id="hdrSub">Huawei 5G CPE Pro • وضع التجربة</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnScanHeader" title="فحص والاتصال بالراوتر" aria-label="فحص والاتصال بالراوتر">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/><circle cx="12" cy="12" r="2"/></svg>
+        </button>
+        <button class="icon-btn" id="btnThemeToggle" title="تبديل المظهر" aria-label="تبديل المظهر">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mode-banner" id="modeBanner">
+      <span id="modeBannerText">وضع التجربة (بيانات محاكاة) — اتصل بشبكة الراوتر للتحكم الفعلي</span>
+      <button class="mode-banner-btn" id="modeBannerBtn">ربط الراوتر</button>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main Content -->
+  <main class="app-main">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section class="tab-panel active" id="tab-home">
+      <div class="card hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="flex-row mb-8">
+              <span class="net-badge" id="heroNetType">5G NSA</span>
+              <span class="net-badge orange">Omantel</span>
+            </div>
+            <div class="hero-speed-big" id="heroDlBig">184.6 <span style="font-size:14px;font-weight:700;">Mbps</span></div>
+            <div class="hero-meta" id="heroMeta">برج: PCI 214 • Cell 409281 • IP: 10.142.88.19 • متصل منذ 2ي 14س</div>
+          </div>
+          <div style="text-align:left;">
+            <div class="sig-bars" id="heroSigBars">
+              <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span>
+            </div>
+            <div class="hero-meta" id="heroSigText" style="margin-top:6px;">ممتاز (-78 dBm)</div>
+          </div>
+        </div>
+
+        <div class="bands-strip" id="heroBandsStrip">
+          <span class="pill hero">NR n78 (3500MHz)</span>
+          <span class="pill hero">LTE B3 (1800MHz)</span>
+          <span class="pill hero">LTE B40 (2300MHz)</span>
+          <span class="pill hero">CA 140MHz</span>
+        </div>
+
+        <div class="speed-row">
+          <div class="speed-box">
+            <div class="speed-label">↓ تنزيل فوري</div>
+            <div class="speed-val" id="heroDlRate">184.6 Mbps</div>
+          </div>
+          <div class="speed-box">
+            <div class="speed-label">↑ رفع فوري</div>
+            <div class="speed-val" id="heroUlRate">42.3 Mbps</div>
+          </div>
+        </div>
+
+        <canvas class="spark-canvas" id="speedSparkCanvas" width="600" height="70"></canvas>
+      </div>
+
+      <!-- Mini Signal Strip -->
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="stat-tile">
+          <div class="stat-label">قوة الإشارة RSRP</div>
+          <div class="stat-value text-ok" id="miniRsrp">-78 dBm</div>
+          <div class="stat-sub" id="miniRsrpQ">ممتازة</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">صفاء الإشارة SINR</div>
+          <div class="stat-value text-accent" id="miniSinr">19.5 dB</div>
+          <div class="stat-sub" id="miniSinrQ">عالية جداً</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">جودة RSRQ</div>
+          <div class="stat-value text-ok" id="miniRsrq">-8 dB</div>
+          <div class="stat-sub" id="miniRsrqQ">مستقرة</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">الأجهزة المتصلة</div>
+          <div class="stat-value" id="miniDevices">7 أجهزة</div>
+          <div class="stat-sub" id="miniDevicesSub">1 محظور • Wi-Fi 6</div>
+        </div>
+      </div>
+
+      <!-- Data Usage & Quick Actions -->
+      <div class="desktop-split">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+              استهلاك الباقة الشهرية (عمانتل)
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btnEditQuota">تعديل الباقة</button>
+          </div>
+          <div class="flex-row" style="justify-content:space-between;margin-bottom:6px;">
+            <strong id="quotaUsedText">286.4 GB من 500 GB</strong>
+            <span class="pill cyan" id="quotaPctPill">57%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="quotaFill" style="width:57%"></div>
+          </div>
+          <div class="grid-3 mt-12">
+            <div class="stat-tile">
+              <div class="stat-label">تنزيل الشهر</div>
+              <div class="stat-value" id="statMonthDl">241.8 GB</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">رفع الشهر</div>
+              <div class="stat-value" id="statMonthUl">44.6 GB</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">التجديد بعد</div>
+              <div class="stat-value text-omantel" id="statRenewDays">12 يوم</div>
+            </div>
+          </div>
+          <div class="flex-row mt-12">
+            <button class="btn btn-omantel btn-sm" data-ussd="*124*2#">استعلام الرصيد (*124*2#)</button>
+            <button class="btn btn-ghost btn-sm" data-ussd="*236#">الاستهلاك (*236#)</button>
+            <button class="btn btn-ghost btn-sm" id="btnResetUsage">تصفير العداد</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              تحكم سريع
+            </div>
+          </div>
+          <div class="quick-grid">
+            <button class="quick-btn active" id="qDataToggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V4m0 0-4 4m4-4 4 4"/></svg>
+              <span>بيانات 5G/4G</span>
+            </button>
+            <button class="quick-btn" id="qGuestToggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              <span>شبكة الضيوف</span>
+            </button>
+            <button class="quick-btn active" id="qLedToggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2"/></svg>
+              <span>إضاءة LED</span>
+            </button>
+            <button class="quick-btn ok-accent" id="qRefreshIp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/></svg>
+              <span>تجديد الـ IP</span>
+            </button>
+            <button class="quick-btn omantel-accent" id="qPlacement">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              <span>توجيه الراوتر</span>
+            </button>
+            <button class="quick-btn" id="qShowQr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3"/></svg>
+              <span>باركود الواي فاي</span>
+            </button>
+            <button class="quick-btn" id="qOpenWebUi">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span>صفحة الراوتر</span>
+            </button>
+            <button class="quick-btn danger-btn" id="qReboot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+              <span>إعادة التشغيل</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Router Health Strip -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">حالة العتاد والاتصال</div>
+          <span class="pill ok" id="healthTempPill">الحرارة: 46°C</span>
+        </div>
+        <div class="grid-4">
+          <div class="stat-tile">
+            <div class="stat-label">المعالج CPU</div>
+            <div class="stat-value" id="statCpu">24%</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">الذاكرة RAM</div>
+            <div class="stat-value" id="statRam">48%</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">زمن الاستجابة</div>
+            <div class="stat-value text-ok" id="statPing">19 ms</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">إصدار النظام</div>
+            <div class="stat-value" style="font-size:12px;" id="statFw">11.0.2.15</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: NETWORK & BANDS ==================== -->
+    <section class="tab-panel" id="tab-network">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16"/></svg>
+            مقياس إشارة 5G / 4G المتقدم
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-omantel btn-sm" id="btnSoundMeter">🔊 مساعد التوجيه</button>
+            <button class="btn btn-ghost btn-sm" id="btnPauseSignal">إيقاف مؤقت</button>
+          </div>
+        </div>
+
+        <div class="gauge-grid" id="signalGauges"></div>
+
+        <div class="grid-3 mt-12">
+          <div class="stat-tile">
+            <div class="stat-label">5G NR RSRP / SINR</div>
+            <div class="stat-value text-omantel" id="sig5gSummary">-82 dBm / 17 dB</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">المؤشرات CQI / MCS</div>
+            <div class="stat-value" id="sigCqiMcs">CQI 13 • MCS 24</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">PCI / EARFCN / Cell ID</div>
+            <div class="stat-value mono" style="font-size:12.5px;" id="sigCellMeta">214 / 1650 / 409281</div>
+          </div>
+        </div>
+
+        <canvas class="spark-canvas" id="signalHistoryCanvas" width="700" height="105" style="height:105px;margin-top:12px;"></canvas>
+        <div class="helper-note mt-8 mb-0" id="placementTip">نصيحة عمانتل: ضع الراوتر بالقرب من نافذة باتجاه البرج للحصول على SINR أعلى من 15 dB وأفضل سرعة على تردد n78 (3500 MHz).</div>
+      </div>
+
+      <!-- Network Mode & Carrier Aggregation -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">وضع الشبكة ودمج الترددات (CA)</div>
+          <span class="pill cyan" id="caBadge">3CA Active</span>
+        </div>
+        <div class="seg-tabs" id="netModeTabs">
+          <button class="seg-btn active" data-mode="auto">تلقائي (5G/4G)</button>
+          <button class="seg-btn" data-mode="5g_nsa">5G NSA + 4G</button>
+          <button class="seg-btn" data-mode="5g_sa">5G SA فقط</button>
+          <button class="seg-btn" data-mode="4g">4G LTE فقط</button>
+          <button class="seg-btn" data-mode="3g">3G فقط</button>
+        </div>
+        <div class="helper-note warn mb-8">ملاحظة: أوقفت عمانتل تدريجياً شبكات 3G في سلطنة عُمان؛ يُنصح بإبقاء الراوتر على <b>5G NSA</b> أو <b>4G LTE</b> لأعلى استقرار.</div>
+        <div id="caList" class="grid-3"></div>
+      </div>
+
+      <!-- Band Locking -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">تثبيت الترددات (Band Locking) — عمانتل</div>
+          <span class="pill orange" id="huaweiMaskPill">Mask: 8000080004</span>
+        </div>
+
+        <div class="flex-row mb-8">
+          <button class="btn btn-ghost btn-sm" data-preset="fastest">الأسرع (n78 + B3 + B40)</button>
+          <button class="btn btn-ghost btn-sm" data-preset="stable">الأكثر ثباتاً (B3 + B20)</button>
+          <button class="btn btn-ghost btn-sm" data-preset="b3only">B3 فقط (1800MHz)</button>
+          <button class="btn btn-ghost btn-sm" data-preset="all">استعادة التلقائي</button>
+        </div>
+
+        <div class="section-title" style="margin-top:8px;">ترددات 5G NR في عمانتل</div>
+        <div class="band-grid" id="nrBandGrid"></div>
+
+        <div class="section-title">ترددات 4G LTE في عمانتل</div>
+        <div class="band-grid" id="lteBandGrid"></div>
+
+        <button class="btn btn-block mt-12" id="btnApplyBands">تطبيق الترددات المختارة على الراوتر</button>
+      </div>
+
+      <!-- Cell Lock & Favorite Towers -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">تثبيت البرج والقطاع (Cell Lock)</div>
+          <span class="pill" id="cellLockStatusPill">غير مقفل (تلقائي)</span>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label>PCI</label><input class="input input-ltr" id="lockPci" placeholder="مثال: 214"></div>
+          <div class="field"><label>EARFCN / NR-ARFCN</label><input class="input input-ltr" id="lockEarfcn" placeholder="مثال: 1650"></div>
+          <div class="field"><label>التردد (Band)</label><input class="input input-ltr" id="lockBand" placeholder="مثال: B3"></div>
+        </div>
+        <div class="flex-row">
+          <button class="btn" id="btnLockCell">تثبيت البرج</button>
+          <button class="btn btn-ghost" id="btnUnlockCell">إلغاء القفل</button>
+          <button class="btn btn-omantel" id="btnSaveTower">حفظ البرج الحالي</button>
+        </div>
+        <div class="divider"></div>
+        <div id="savedTowersList"></div>
+      </div>
+
+      <!-- APN & SIM -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">إعدادات نقطة الوصول APN والشريحة SIM</div>
+          <span class="pill ok">SIM جاهزة</span>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>اسم البروفايل</label><input class="input" id="apnProfile" value="Omantel 5G"></div>
+          <div class="field">
+            <label>نقطة الوصول (APN)</label>
+            <div class="input-group">
+              <input class="input input-ltr" id="apnName" value="taif">
+              <button class="btn btn-ghost btn-sm" id="btnPresetTaif">taif</button>
+              <button class="btn btn-ghost btn-sm" id="btnPresetOmantel">omantel</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>نوع البروتوكول</label>
+            <select class="select" id="apnIpType">
+              <option value="ipv4v6">IPv4 / IPv6 (موصى به)</option>
+              <option value="ipv4">IPv4 فقط</option>
+              <option value="ipv6">IPv6 فقط</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>نوع المصادقة</label>
+            <select class="select" id="apnAuth">
+              <option value="none">بدون (None)</option>
+              <option value="pap">PAP</option>
+              <option value="chap">CHAP</option>
+            </select>
+          </div>
+        </div>
+        <div class="switch-row">
+          <div class="switch-info"><strong>تجوال البيانات (Data Roaming)</strong><small>إبقائه مغلقاً لتجنب أي رسوم إضافية</small></div>
+          <label class="switch"><input type="checkbox" id="chkRoaming"><span class="slider"></span></label>
+        </div>
+        <div class="switch-row">
+          <div class="switch-info"><strong>قفل رمز SIM PIN</strong><small>تأمين شريحة البيانات برقم سري</small></div>
+          <label class="switch"><input type="checkbox" id="chkSimPin"><span class="slider"></span></label>
+        </div>
+        <button class="btn btn-block mt-8" id="btnSaveApn">حفظ إعدادات APN</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WI-FI & DEVICES ==================== -->
+    <section class="tab-panel" id="tab-wifi">
+      <div class="seg-tabs" id="wifiSubTabs">
+        <button class="seg-btn active" data-wtab="devices">الأجهزة المتصلة</button>
+        <button class="seg-btn" data-wtab="radios">إعدادات الواي فاي</button>
+        <button class="seg-btn" data-wtab="guest">شبكة الضيوف</button>
+        <button class="seg-btn" data-wtab="analyzer">محلل القنوات</button>
+      </div>
+
+      <!-- Devices Subtab -->
+      <div class="wifi-sub" id="wtab-devices">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">إدارة الأجهزة والسرعة (QoS)</div>
+            <span class="pill cyan" id="devCountBadge">8 أجهزة</span>
+          </div>
+          <div class="input-group mb-8">
+            <input class="input" id="devSearch" placeholder="بحث بالاسم أو IP أو MAC...">
+            <button class="btn btn-ghost btn-sm" id="btnRefreshDevs">تحديث</button>
+          </div>
+          <div class="seg-tabs" id="devFilterTabs">
+            <button class="seg-btn active" data-dfilter="all">الكل</button>
+            <button class="seg-btn" data-dfilter="online">متصل</button>
+            <button class="seg-btn" data-dfilter="5GHz">5GHz</button>
+            <button class="seg-btn" data-dfilter="2.4GHz">2.4GHz</button>
+            <button class="seg-btn" data-dfilter="LAN">LAN</button>
+            <button class="seg-btn" data-dfilter="blocked">محظور</button>
+          </div>
+          <div id="devicesList"></div>
+        </div>
+      </div>
+
+      <!-- Radios Subtab -->
+      <div class="wifi-sub" id="wtab-radios" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">الشبكة الأساسية (Wi-Fi 6 / Dual-Band)</div>
+            <button class="btn btn-omantel btn-sm" id="btnWifiQrMain">عرض QR</button>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>دمج الشبكتين (Smart Connect)</strong><small>توحيد اسم 2.4GHz و 5GHz تلقائياً</small></div>
+            <label class="switch"><input type="checkbox" id="chkSmartConnect"><span class="slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>تفعيل شبكة 5 GHz (الأسرع)</strong><small>أفضل للألعاب والبث 4K</small></div>
+            <label class="switch"><input type="checkbox" id="chkWifi5En" checked><span class="slider"></span></label>
+          </div>
+          <div class="grid-2 mt-8">
+            <div class="field"><label>اسم شبكة 5GHz (SSID)</label><input class="input input-ltr" id="wifi5Ssid"></div>
+            <div class="field">
+              <label>كلمة المرور</label>
+              <div class="input-group">
+                <input class="input input-ltr" type="password" id="wifi5Pass">
+                <button class="btn btn-ghost btn-sm" data-toggle-pass="wifi5Pass">إظهار</button>
+                <button class="btn btn-ghost btn-sm" data-gen-pass="wifi5Pass">توليد</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>التشفير والأمان</label>
+              <select class="select" id="wifi5Sec">
+                <option value="WPA3">WPA3-SAE (الأعلى أماناً)</option>
+                <option value="WPA2WPA3">WPA2 / WPA3 المختلط</option>
+                <option value="WPA2">WPA2-PSK</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>القناة / العرض</label>
+              <div class="input-group">
+                <select class="select" id="wifi5Ch"><option value="auto">تلقائي</option><option>36</option><option>40</option><option>44</option><option>48</option><option>149</option><option>153</option></select>
+                <select class="select" id="wifi5Bw"><option>80 MHz</option><option>160 MHz</option><option>40 MHz</option></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>تفعيل شبكة 2.4 GHz (تغطية أوسع)</strong><small>أفضل للأجهزة الذكية والغرف البعيدة</small></div>
+            <label class="switch"><input type="checkbox" id="chkWifi24En" checked><span class="slider"></span></label>
+          </div>
+          <div class="grid-2 mt-8">
+            <div class="field"><label>اسم شبكة 2.4GHz (SSID)</label><input class="input input-ltr" id="wifi24Ssid"></div>
+            <div class="field">
+              <label>كلمة المرور</label>
+              <div class="input-group">
+                <input class="input input-ltr" type="password" id="wifi24Pass">
+                <button class="btn btn-ghost btn-sm" data-toggle-pass="wifi24Pass">إظهار</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>القناة</label>
+              <select class="select" id="wifi24Ch"><option value="auto">تلقائي</option><option>1</option><option>6</option><option>11</option><option>3</option><option>9</option></select>
+            </div>
+            <div class="field">
+              <label>قوة الإرسال / أقصى أجهزة</label>
+              <div class="input-group">
+                <select class="select" id="wifiTxPower"><option value="high">عالية</option><option value="med">متوسطة</option><option value="low">منخفضة</option></select>
+                <input class="input input-ltr" type="number" id="wifiMaxClients" value="32" min="1" max="128">
+              </div>
+            </div>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>إخفاء اسم الشبكة (Hidden SSID)</strong><small>لا تظهر في قائمة الواي فاي للآخرين</small></div>
+            <label class="switch"><input type="checkbox" id="chkWifiHide"><span class="slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>جدولة إطفاء الواي فاي ليلاً</strong><small>من 02:00 صباحاً حتى 06:30 صباحاً</small></div>
+            <label class="switch"><input type="checkbox" id="chkWifiSchedule"><span class="slider"></span></label>
+          </div>
+          <div class="flex-row mt-12">
+            <button class="btn" style="flex:1;" id="btnSaveWifi">حفظ إعدادات الواي فاي</button>
+            <button class="btn btn-ghost" id="btnWpsPush">تفعيل WPS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guest Network Subtab -->
+      <div class="wifi-sub" id="wtab-guest" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">شبكة الضيوف المعزولة</div>
+            <button class="btn btn-omantel btn-sm" id="btnGuestQr">مشاركة QR</button>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>تشغيل شبكة الضيوف</strong><small>شبكة مستقلة لحماية أجهزتك الشخصية</small></div>
+            <label class="switch"><input type="checkbox" id="chkGuestEn"><span class="slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>عزل العملاء (AP Isolation)</strong><small>منع الضيوف من الوصول للشبكة الداخلية أو صفحة الراوتر</small></div>
+            <label class="switch"><input type="checkbox" id="chkGuestIsolate" checked><span class="slider"></span></label>
+          </div>
+          <div class="grid-2 mt-8">
+            <div class="field"><label>اسم شبكة الضيوف</label><input class="input input-ltr" id="guestSsid"></div>
+            <div class="field"><label>كلمة المرور</label><input class="input input-ltr" id="guestPass"></div>
+            <div class="field">
+              <label>مدة الصلاحية التلقائية</label>
+              <select class="select" id="guestDuration">
+                <option value="unlimited">مفتوحة دائماً</option>
+                <option value="1h">ساعة واحدة</option>
+                <option value="3h">3 ساعات</option>
+                <option value="24h">24 ساعة</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>حد السرعة للضيوف (Mbps)</label>
+              <select class="select" id="guestLimit">
+                <option value="0">غير محدود</option>
+                <option value="5">5 Mbps</option>
+                <option value="10" selected>10 Mbps</option>
+                <option value="25">25 Mbps</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-block mt-8" id="btnSaveGuest">حفظ شبكة الضيوف</button>
+        </div>
+      </div>
+
+      <!-- Channel Analyzer Subtab -->
+      <div class="wifi-sub" id="wtab-analyzer" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">محلل ازدحام قنوات الواي فاي</div>
+            <button class="btn btn-sm" id="btnScanChannels">إعادة المسح</button>
+          </div>
+          <div class="section-title" style="margin-top:0;">نطاق 2.4 GHz (الأفضل: القناة <span id="bestCh24" class="text-ok">11</span>)</div>
+          <div class="ch-chart" id="chartCh24"></div>
+          <div class="section-title">نطاق 5 GHz (الأفضل: القناة <span id="bestCh5" class="text-ok">149</span>)</div>
+          <div class="ch-chart" id="chartCh5"></div>
+          <button class="btn btn-ok btn-block mt-12" id="btnApplyBestChannels">تطبيق القنوات الأقل ازدحاماً تلقائياً</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SMS & OMANTEL USSD ==================== -->
+    <section class="tab-panel" id="tab-sms">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8"/></svg>
+            خدمات وأكواد عمانتل السريعة (USSD)
+          </div>
+        </div>
+        <div class="ussd-grid" id="ussdGrid"></div>
+        <div class="input-group mt-12">
+          <input class="input input-ltr" id="ussdInput" placeholder="*123#">
+          <button class="btn btn-omantel" id="btnSendUssd">إرسال الكود</button>
+        </div>
+        <div class="input-group mt-8">
+          <input class="input input-ltr" id="rechargePin" placeholder="شحن رصيد حياك: أدخل رقم بطاقة الشحن (14-16 رقم)" inputmode="numeric">
+          <button class="btn btn-ok" id="btnRechargePin">شحن (*101#)</button>
+        </div>
+        <div id="ussdLog" class="log-box mt-8" style="max-height:110px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">صندوق الرسائل (SMS)</div>
+          <div class="flex-row">
+            <button class="btn btn-sm" id="btnNewSms">+ رسالة جديدة</button>
+            <button class="btn btn-ghost btn-sm" id="btnMarkAllRead">قراءة الكل</button>
+          </div>
+        </div>
+        <div class="seg-tabs" id="smsFilterTabs">
+          <button class="seg-btn active" data-sfilter="all">الكل</button>
+          <button class="seg-btn" data-sfilter="unread">غير مقروء</button>
+          <button class="seg-btn" data-sfilter="omantel">عمانتل</button>
+          <button class="seg-btn" data-sfilter="sent">المرسل</button>
+        </div>
+        <div id="smsList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SECURITY & ADVANCED ==================== -->
+    <section class="tab-panel" id="tab-security">
+      <div class="seg-tabs" id="secSubTabs">
+        <button class="seg-btn active" data-stab="dns">DNS و VPN</button>
+        <button class="seg-btn" data-stab="ports">المنافذ و DMZ</button>
+        <button class="seg-btn" data-stab="firewall">الحماية والمواقع</button>
+        <button class="seg-btn" data-stab="parental">الرقابة الأبوية</button>
+        <button class="seg-btn" data-stab="lan">LAN / DHCP / الجسر</button>
+      </div>
+
+      <!-- DNS & VPN -->
+      <div class="sec-sub" id="stab-dns">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">إعدادات خادم DNS السريع والآمن</div>
+            <span class="pill cyan" id="dnsActivePill">Cloudflare</span>
+          </div>
+          <div class="flex-row mb-8" id="dnsPresets">
+            <button class="btn btn-ghost btn-sm" data-dns="auto">تلقائي (عمانتل)</button>
+            <button class="btn btn-ghost btn-sm" data-dns="cloudflare">Cloudflare (1.1.1.1)</button>
+            <button class="btn btn-ghost btn-sm" data-dns="cf_family">عائلي (1.1.1.3)</button>
+            <button class="btn btn-ghost btn-sm" data-dns="google">Google (8.8.8.8)</button>
+            <button class="btn btn-ghost btn-sm" data-dns="adguard">AdGuard (منع الإعلانات)</button>
+            <button class="btn btn-ghost btn-sm" data-dns="quad9">Quad9 (أمان)</button>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Primary DNS</label><input class="input input-ltr" id="dnsPrimary" value="1.1.1.1"></div>
+            <div class="field"><label>Secondary DNS</label><input class="input input-ltr" id="dnsSecondary" value="1.0.0.1"></div>
+          </div>
+          <button class="btn btn-block" id="btnSaveDns">تطبيق إعدادات DNS</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">عميل VPN مدمج في الراوتر</div>
+            <span class="pill" id="vpnStatusPill">غير متصل</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>البروتوكول</label>
+              <select class="select" id="vpnProto"><option>WireGuard</option><option>OpenVPN</option><option>L2TP/IPsec</option><option>PPTP</option></select>
+            </div>
+            <div class="field"><label>عنوان الخادم / المنفذ</label><input class="input input-ltr" id="vpnServer" placeholder="vpn.example.com:51820"></div>
+            <div class="field"><label>اسم المستخدم / المفتاح العام</label><input class="input input-ltr" id="vpnUser" placeholder="user / public-key"></div>
+            <div class="field"><label>كلمة المرور / المفتاح الخاص</label><input class="input input-ltr" type="password" id="vpnPass" placeholder="••••••••"></div>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>مفتاح الإيقاف التلقائي (Kill Switch)</strong><small>قطع الإنترنت عند انقطاع نفق VPN</small></div>
+            <label class="switch"><input type="checkbox" id="chkVpnKill"><span class="slider"></span></label>
+          </div>
+          <button class="btn btn-block mt-8" id="btnToggleVpn">توصيل / حفظ VPN</button>
+        </div>
+      </div>
+
+      <!-- Port Forwarding & DMZ -->
+      <div class="sec-sub" id="stab-ports" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">تحويل المنافذ (Port Forwarding)</div>
+            <button class="btn btn-sm" id="btnAddPort">+ إضافة منفذ</button>
+          </div>
+          <div class="flex-row mb-8">
+            <button class="btn btn-ghost btn-sm" data-port-preset="ps">PlayStation / Xbox</button>
+            <button class="btn btn-ghost btn-sm" data-port-preset="web">HTTP/HTTPS</button>
+            <button class="btn btn-ghost btn-sm" data-port-preset="cctv">كاميرات CCTV</button>
+          </div>
+          <div id="portsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">DMZ / UPnP / NAT</div></div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>تفعيل UPnP للألعاب</strong><small>يفتح المنافذ تلقائياً لمنصات PlayStation و PC</small></div>
+            <label class="switch"><input type="checkbox" id="chkUpnp" checked><span class="slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>SIP ALG</strong><small>إيقافه قد يحسّن جودة مكالمات الصوت والألعاب</small></div>
+            <label class="switch"><input type="checkbox" id="chkSipAlg"><span class="slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>تفعيل DMZ Host</strong><small>تحويل كل حركة الوارد إلى IP محدد (استخدم بحذر)</small></div>
+            <label class="switch"><input type="checkbox" id="chkDmz"><span class="slider"></span></label>
+          </div>
+          <div class="field mt-8"><label>عنوان DMZ الداخلي</label><input class="input input-ltr" id="dmzIp" placeholder="192.168.8.150"></div>
+          <div class="field">
+            <label>نوع الـ NAT</label>
+            <select class="select" id="natType"><option value="fullcone">Full Cone NAT (الأفضل للألعاب)</option><option value="symmetric">Symmetric NAT (قياسي)</option></select>
+          </div>
+          <button class="btn btn-block" id="btnSaveDmz">حفظ إعدادات المنافذ و NAT</button>
+        </div>
+      </div>
+
+      <!-- Firewall & URL Block -->
+      <div class="sec-sub" id="stab-firewall" style="display:none;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">جدار الحماية (Firewall)</div></div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>تشغيل جدار الحماية الرئيسي</strong><small>حماية الشبكة من الاتصالات غير المصرح بها</small></div>
+            <label class="switch"><input type="checkbox" id="chkFwMain" checked><span class="slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>حماية ضد هجمات DoS / DDoS</strong><small>صد محاولات الإغراق والاتصالات الوهمية</small></div>
+            <label class="switch"><input type="checkbox" id="chkFwDos" checked><span class="slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>منع Ping من الإنترنت الخارجي (WAN)</strong><small>إخفاء الراوتر عن الفحص الخارجي</small></div>
+            <label class="switch"><input type="checkbox" id="chkFwPing" checked><span class="slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>حظر الإعلانات عبر قائمة النطاقات</strong><small>إضافة نطاقات محظورة على مستوى الراوتر</small></div>
+            <label class="switch"><input type="checkbox" id="chkMacFilterMode"><span class="slider"></span></label>
+          </div>
+          <button class="btn btn-block mt-8" id="btnSaveFirewall">تطبيق إعدادات الحماية</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">حظر المواقع والنطاقات (URL Filter)</div></div>
+          <div class="input-group mb-8">
+            <input class="input input-ltr" id="urlBlockInput" placeholder="example.com">
+            <button class="btn btn-danger" id="btnAddUrlBlock">حظر</button>
+          </div>
+          <div id="urlBlockList"></div>
+        </div>
+      </div>
+
+      <!-- Parental Controls -->
+      <div class="sec-sub" id="stab-parental" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">الرقابة الأبوية وجدولة الإنترنت</div>
+            <button class="btn btn-sm" id="btnAddParental">+ ملف جديد</button>
+          </div>
+          <div id="parentalList"></div>
+        </div>
+      </div>
+
+      <!-- LAN / DHCP / Bridge -->
+      <div class="sec-sub" id="stab-lan" style="display:none;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">إعدادات LAN و DHCP</div></div>
+          <div class="grid-2">
+            <div class="field"><label>عنوان بوابة الراوتر (Gateway)</label><input class="input input-ltr" id="lanIp" value="192.168.8.1"></div>
+            <div class="field"><label>قناع الشبكة</label><input class="input input-ltr" id="lanMask" value="255.255.255.0"></div>
+            <div class="field"><label>بداية نطاق DHCP</label><input class="input input-ltr" id="dhcpStart" value="192.168.8.100"></div>
+            <div class="field"><label>نهاية نطاق DHCP</label><input class="input input-ltr" id="dhcpEnd" value="192.168.8.200"></div>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>تفعيل خادم DHCP</strong><small>توزيع العناوين تلقائياً على الأجهزة</small></div>
+            <label class="switch"><input type="checkbox" id="chkDhcp" checked><span class="slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>تفعيل IPv6</strong><small>دعم الجيل السادس من عناوين الإنترنت</small></div>
+            <label class="switch"><input type="checkbox" id="chkIpv6" checked><span class="slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info"><strong>وضع الجسر (Bridge / IP Passthrough)</strong><small>تحذير: يعطّل الواي فاي عند تمرير الـ IP لراوتر خارجي</small></div>
+            <label class="switch"><input type="checkbox" id="chkBridge"><span class="slider"></span></label>
+          </div>
+          <div class="grid-2 mt-8">
+            <div class="field"><label>حجم MTU</label><input class="input input-ltr" type="number" id="lanMtu" value="1500"></div>
+            <div class="field"><label>المنطقة الزمنية / NTP</label><input class="input input-ltr" id="lanNtp" value="Asia/Muscat (GMT+4)"></div>
+          </div>
+          <button class="btn btn-block" id="btnSaveLan">حفظ إعدادات الشبكة الداخلية</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: TOOLS & SETTINGS ==================== -->
+    <section class="tab-panel" id="tab-tools">
+      <!-- Router Connection Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">ربط الراوتر الفعلي (Omantel CPE)</div>
+          <button class="btn btn-omantel btn-sm" id="btnAutoProbe">فحص تلقائي للراوتر</button>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>نوع وموديل الراوتر</label>
+            <select class="select" id="cfgVendor">
+              <option value="huawei">Huawei 5G/4G (H122 / H138 / H155 / H158 / B535)</option>
+              <option value="zte">ZTE 5G/4G (MC801A / MC888 / G5TS / MF286)</option>
+              <option value="nokia">Nokia FastMile 5G/4G Gateway</option>
+              <option value="generic">GreenPacket (D5H) / TP-Link / عام</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>البروتوكول وعنوان IP</label>
+            <div class="input-group">
+              <select class="select" id="cfgScheme" style="max-width:96px;"><option value="http">http</option><option value="https">https</option></select>
+              <input class="input input-ltr" id="cfgIp" value="192.168.8.1">
+            </div>
+          </div>
+          <div class="field"><label>اسم المستخدم</label><input class="input input-ltr" id="cfgUser" value="admin"></div>
+          <div class="field"><label>كلمة مرور صفحة الراوتر</label><input class="input input-ltr" type="password" id="cfgPass" placeholder="مطبوعة أسفل الراوتر"></div>
+        </div>
+        <div class="switch-row">
+          <div class="switch-info"><strong>قبول شهادة SSL المحلية (للـ IP الداخلي فقط)</strong><small>مفيد للراوترات التي تستخدم https بشهادة ذاتية التوقيع</small></div>
+          <label class="switch"><input type="checkbox" id="chkTrustSsl" checked><span class="slider"></span></label>
+        </div>
+        <div class="switch-row">
+          <div class="switch-info"><strong>حفظ كلمة المرور محلياً على هذا الهاتف</strong><small>تُحفظ داخل مساحة التطبيق الخاصة فقط</small></div>
+          <label class="switch"><input type="checkbox" id="chkRememberPass"><span class="slider"></span></label>
+        </div>
+        <div class="flex-row mt-12">
+          <button class="btn" style="flex:1;" id="btnConnectRouter">اتصال بالراوتر الآن</button>
+          <button class="btn btn-ghost" id="btnSwitchDemo">العودة لوضع التجربة</button>
+        </div>
+        <div id="probeResults" class="mt-8"></div>
+      </div>
+
+      <!-- Speed Test & Ping -->
+      <div class="desktop-split">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">اختبار السرعة (Speed Test)</div>
+            <span class="pill" id="stModeBadge">جاهز</span>
+          </div>
+          <div class="speedtest-stage">
+            <svg class="st-gauge" viewBox="0 0 220 140">
+              <path d="M 25 120 A 85 85 0 0 1 195 120" fill="none" stroke="rgba(148,179,224,0.18)" stroke-width="14" stroke-linecap="round"/>
+              <path id="stArcFill" d="M 25 120 A 85 85 0 0 1 195 120" fill="none" stroke="#00d4ff" stroke-width="14" stroke-linecap="round" stroke-dasharray="267" stroke-dashoffset="267"/>
+              <text x="110" y="96" text-anchor="middle" fill="currentColor" font-size="34" font-weight="900" id="stBigNum">0.0</text>
+              <text x="110" y="118" text-anchor="middle" fill="#93a7c8" font-size="12" font-weight="700" id="stBigLabel">Mbps</text>
+            </svg>
+            <div class="grid-3" style="width:100%;">
+              <div class="stat-tile"><div class="stat-label">تنزيل</div><div class="stat-value text-accent" id="stResDl">--</div></div>
+              <div class="stat-tile"><div class="stat-label">رفع</div><div class="stat-value text-ok" id="stResUl">--</div></div>
+              <div class="stat-tile"><div class="stat-label">Ping / Jitter</div><div class="stat-value text-omantel" id="stResPing">--</div></div>
+            </div>
+            <button class="btn btn-block mt-12" id="btnStartSpeedTest">بدء اختبار السرعة</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">أداة Ping وفحص الاستجابة</div></div>
+          <div class="input-group mb-8">
+            <input class="input input-ltr" id="pingHost" value="1.1.1.1" placeholder="8.8.8.8 أو omantel.om">
+            <button class="btn" id="btnRunPing">فحص</button>
+          </div>
+          <div class="flex-row mb-8">
+            <button class="btn btn-ghost btn-sm" data-ping-target="192.168.8.1">الراوتر</button>
+            <button class="btn btn-ghost btn-sm" data-ping-target="1.1.1.1">Cloudflare</button>
+            <button class="btn btn-ghost btn-sm" data-ping-target="8.8.8.8">Google</button>
+            <button class="btn btn-ghost btn-sm" data-ping-target="omantel.om">Omantel</button>
+          </div>
+          <div id="pingResults" class="log-box" style="max-height:165px;">اضغط "فحص" لقياس زمن الاستجابة الفعلي من الهاتف.</div>
+        </div>
+      </div>
+
+      <!-- Maintenance & Backup -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">الصيانة والنسخ الاحتياطي</div></div>
+        <div class="switch-row">
+          <div class="switch-info"><strong>إعادة تشغيل مجدولة تلقائياً</strong><small>لتحديث اتصال الـ 5G وتنشيط الذاكرة يومياً</small></div>
+          <label class="switch"><input type="checkbox" id="chkAutoReboot" checked><span class="slider"></span></label>
+        </div>
+        <div class="field mt-8"><label>وقت إعادة التشغيل اليومي</label><input class="input input-ltr" type="time" id="autoRebootTime" value="04:00"></div>
+        <div class="grid-2 mt-8">
+          <button class="btn btn-ghost" id="btnExportBackup">تصدير نسخة الإعدادات</button>
+          <button class="btn btn-ghost" id="btnImportBackup">استيراد نسخة احتياطية</button>
+          <button class="btn btn-ghost" id="btnCheckFw">فحص تحديث النظام</button>
+          <button class="btn btn-danger" id="btnFactoryReset">إعادة ضبط المصنع</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+      </div>
+
+      <!-- Device Info & Logs -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">معلومات الراوتر وسجل النظام</div>
+          <button class="btn btn-ghost btn-sm" id="btnToggleImei">إظهار IMEI</button>
+        </div>
+        <div class="grid-2 mb-8" id="sysInfoGrid"></div>
+        <div class="flex-row mb-8">
+          <button class="btn btn-ghost btn-sm" data-logf="ALL">الكل</button>
+          <button class="btn btn-ghost btn-sm" data-logf="OK">نجاح</button>
+          <button class="btn btn-ghost btn-sm" data-logf="WARN">تحذير</button>
+          <button class="btn btn-ghost btn-sm" data-logf="ERROR">خطأ</button>
+          <span class="spacer"></span>
+          <button class="btn btn-ghost btn-sm" id="btnClearLogs">مسح السجل</button>
+        </div>
+        <div class="log-box" id="sysLogsBox"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5Z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-btn" data-tab="network">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16"/></svg>
+        <span>الترددات</span>
+      </button>
+      <button class="nav-btn" data-tab="wifi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+        <span>الواي فاي</span>
+      </button>
+      <button class="nav-btn" data-tab="sms">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></svg>
+        <span>الرسائل</span>
+        <span class="nav-badge" id="smsUnreadBadge">2</span>
+      </button>
+      <button class="nav-btn" data-tab="security">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        <span>الأمان</span>
+      </button>
+      <button class="nav-btn" data-tab="tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>الأدوات</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modalTitle">عنوان</h3>
+        <button class="icon-btn" id="modalClose" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="qrcode.js"></script>
+  <script src="drivers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

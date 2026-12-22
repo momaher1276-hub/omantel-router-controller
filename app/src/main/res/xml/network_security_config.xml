@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Local routers often use arbitrary private 192.168.x.x HTTP addresses without public CA certs.
+     RouterBridge.java restricts opt-in self-signed TLS strictly to RFC1918 LAN addresses. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

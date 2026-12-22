@@ -1,0 +1,8 @@
+build_apk/
+*.apk
+*.idsig
+debug.keystore
+.gradle/
+local.properties
+*.iml
+.idea/
