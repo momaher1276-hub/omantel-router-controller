@@ -434,6 +434,11 @@ body {
   margin-top: 4px;
 }
 
+.hero-sig-text {
+  white-space: nowrap;
+  font-size: 11.5px;
+}
+
 .bands-strip {
   display: flex;
   flex-wrap: wrap;

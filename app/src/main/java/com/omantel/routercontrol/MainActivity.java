@@ -3,10 +3,13 @@ package com.omantel.routercontrol;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.JsResult;
@@ -15,10 +18,12 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 /**
- * MainActivity hosts the bundled Arabic RTL WebView UI and attaches the native RouterBridge.
+ * MainActivity hosts the bundled Arabic RTL WebView UI with proper system bar / cutout insets
+ * (prevents Android 15 edge-to-edge status bar overlap) and attaches the native RouterBridge.
  */
 public class MainActivity extends Activity {
     private WebView webView;
@@ -34,6 +39,44 @@ public class MainActivity extends Activity {
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         window.setStatusBarColor(Color.parseColor("#070D19"));
         window.setNavigationBarColor(Color.parseColor("#0B1324"));
+
+        // Ensure crisp light icons on dark status/navigation bars
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsAppearance(
+                        0,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
+                                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                );
+            }
+        }
+
+        // Root container pads WebView away from status bar, camera cutout, and navigation bar
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#070D19"));
+        root.setFitsSystemWindows(true);
+        root.setOnApplyWindowInsetsListener((v, windowInsets) -> {
+            int left = 0, top = 0, right = 0, bottom = 0;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Insets bars = windowInsets.getInsets(
+                        WindowInsets.Type.systemBars() |
+                                WindowInsets.Type.displayCutout() |
+                                WindowInsets.Type.ime()
+                );
+                left = bars.left;
+                top = bars.top;
+                right = bars.right;
+                bottom = bars.bottom;
+            } else {
+                left = windowInsets.getSystemWindowInsetLeft();
+                top = windowInsets.getSystemWindowInsetTop();
+                right = windowInsets.getSystemWindowInsetRight();
+                bottom = windowInsets.getSystemWindowInsetBottom();
+            }
+            v.setPadding(left, top, right, bottom);
+            return windowInsets;
+        });
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#070D19"));
@@ -89,7 +132,12 @@ public class MainActivity extends Activity {
             }
         });
 
-        setContentView(webView);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+        setContentView(root);
+        root.requestApplyInsets();
         webView.loadUrl("file:///android_asset/index.html");
     }
 

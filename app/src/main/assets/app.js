@@ -11,7 +11,7 @@
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-  const STORE_KEY = 'omantel_router_state_v1';
+  const STORE_KEY = 'omantel_router_state_v2';
 
   // ---------------- Omantel Specific Constants ----------------
   const OMANTEL_NR_BANDS = [
@@ -49,11 +49,12 @@
     quad9: { label: 'Quad9 (أمان)', p: '9.9.9.9', s: '149.112.112.112' }
   };
 
-  // ---------------- Initial Default State ----------------
+  // ---------------- Initial Clean State (NO fake data) ----------------
   function defaultState() {
     return {
       theme: 'dark',
       liveConnected: false,
+      demoMode: false,
       signalPaused: false,
       soundMeterOn: false,
       showImei: false,
@@ -70,79 +71,98 @@
         trustSsl: true,
         rememberPass: false
       },
-      quota: { limitGb: 500, usedDlGb: 241.8, usedUlGb: 44.6, renewDays: 12 },
-      quick: { dataOn: true, guestOn: false, ledOn: true },
+      quota: { limitGb: 500, usedDlGb: 0, usedUlGb: 0, renewDays: 0 },
+      quick: { dataOn: false, guestOn: false, ledOn: true },
       telemetry: {
-        model: 'Huawei H155-381 (5G CPE 5)',
-        networkType: '5G NSA',
-        connStatus: 'متصل',
-        wanIp: '10.142.88.19',
-        uptimeSec: 223420,
-        rsrp: -78, rsrq: -8, sinr: 19.5, rssi: -55,
-        nrRsrp: -82, nrRsrq: -10, nrSinr: 17.2,
-        cqi: 13, mcs: 24,
-        cellId: '409281', pci: '214', earfcn: '1650',
-        band: 'B3', nrBand: 'n78',
-        dlRateMbps: 184.6, ulRateMbps: 42.3, pingMs: 19,
-        tempC: 46, cpuPct: 24, ramPct: 48,
-        fw: '11.0.2.15', hw: 'WL1H155M',
-        imei: '864920051284930', serial: 'H5G-OM-894122'
+        model: 'راوتر غير متصل',
+        networkType: 'غير متصل',
+        connStatus: 'غير متصل',
+        wanIp: '',
+        uptimeSec: 0,
+        rsrp: null, rsrq: null, sinr: null, rssi: null,
+        nrRsrp: null, nrRsrq: null, nrSinr: null,
+        cqi: null, mcs: null,
+        cellId: '', pci: '', earfcn: '',
+        band: '', nrBand: '',
+        dlRateMbps: 0, ulRateMbps: 0, pingMs: null,
+        tempC: null, cpuPct: null, ramPct: null,
+        fw: '--', hw: '--',
+        imei: '', serial: '--'
       },
       network: {
-        mode: '5g_nsa',
+        mode: 'auto',
         nrBands: ['n78'],
         lteBands: ['B3', 'B40'],
         cellLock: { active: false, pci: '', earfcn: '', band: '' },
         apn: { profile: 'Omantel 5G', name: 'taif', ipType: 'ipv4v6', auth: 'none', roaming: false, simPin: false }
       },
-      savedTowers: [
-        { id: 't1', label: 'برج القرم الرئيسي (شمال)', pci: '214', earfcn: '1650', band: 'n78 + B3', note: 'أفضل سرعة ليلاً 240 Mbps' },
-        { id: 't2', label: 'برج بديل (شرق النافذة)', pci: '118', earfcn: '1500', band: 'B3 + B20', note: 'ثبات عالٍ وقت الذروة' }
-      ],
+      savedTowers: [],
       wifi: {
         smartConnect: false,
-        en5: true, ssid5: 'Omantel-5G-Home', pass5: 'Oman@2026!5G', sec5: 'WPA2WPA3', ch5: 'auto', bw5: '80 MHz',
-        en24: true, ssid24: 'Omantel-Home-2.4G', pass24: 'Oman@2026!5G', ch24: 'auto', txPower: 'high', maxClients: 32,
+        en5: true, ssid5: '', pass5: '', sec5: 'WPA2WPA3', ch5: 'auto', bw5: '80 MHz',
+        en24: true, ssid24: '', pass24: '', ch24: 'auto', txPower: 'high', maxClients: 32,
         hide: false, schedule: false,
-        guestEn: false, guestIsolate: true, guestSsid: 'Omantel-Guest', guestPass: 'Welcome2026', guestDuration: '3h', guestLimit: 10
+        guestEn: false, guestIsolate: true, guestSsid: '', guestPass: '', guestDuration: '3h', guestLimit: 10
       },
-      devices: [
-        { id: 'd1', name: 'Samsung S25 Ultra', ip: '192.168.8.101', mac: 'A4:5E:60:11:2B:90', band: '5GHz', rssi: -46, dlMbps: 54.2, ulMbps: 8.4, usageGb: 62.4, blocked: false, speedLimitMbps: 0, priority: 'gaming', staticDhcp: true },
-        { id: 'd2', name: 'PlayStation 5', ip: '192.168.8.105', mac: 'BC:9F:E4:22:77:14', band: 'LAN', rssi: 0, dlMbps: 78.6, ulMbps: 14.1, usageGb: 118.2, blocked: false, speedLimitMbps: 0, priority: 'gaming', staticDhcp: true },
-        { id: 'd3', name: 'MacBook Air M3', ip: '192.168.8.108', mac: 'F0:18:98:4A:C1:32', band: '5GHz', rssi: -52, dlMbps: 22.8, ulMbps: 11.2, usageGb: 41.5, blocked: false, speedLimitMbps: 0, priority: 'work', staticDhcp: false },
-        { id: 'd4', name: 'Smart TV LG 4K', ip: '192.168.8.112', mac: '78:5D:C8:30:9E:05', band: '5GHz', rssi: -61, dlMbps: 19.4, ulMbps: 0.9, usageGb: 51.0, blocked: false, speedLimitMbps: 25, priority: 'normal', staticDhcp: false },
-        { id: 'd5', name: 'iPad (غرفة الأطفال)', ip: '192.168.8.118', mac: '28:CF:E9:71:44:6D', band: '2.4GHz', rssi: -66, dlMbps: 6.1, ulMbps: 0.6, usageGb: 9.8, blocked: false, speedLimitMbps: 5, priority: 'normal', staticDhcp: false },
-        { id: 'd6', name: 'كاميرا مدخل المنزل', ip: '192.168.8.122', mac: 'D4:6E:0E:55:A2:18', band: '2.4GHz', rssi: -59, dlMbps: 1.2, ulMbps: 6.8, usageGb: 2.4, blocked: false, speedLimitMbps: 10, priority: 'normal', staticDhcp: true },
-        { id: 'd7', name: 'هاتف قديم (غير معروف)', ip: '192.168.8.130', mac: '6C:2F:80:91:3C:FA', band: '2.4GHz', rssi: -74, dlMbps: 0, ulMbps: 0, usageGb: 1.1, blocked: true, speedLimitMbps: 0, priority: 'normal', staticDhcp: false }
-      ],
-      sms: [
-        { id: 's1', from: 'Omantel', body: 'عزيزي المشترك، متبقي لديك 213.6 GB من باقة بيتي 5G الشهرية. تتجدد الباقة بعد 12 يوم. رمز التحقق السريع: 482910', date: 'اليوم 11:42', unread: true, box: 'inbox' },
-        { id: 's2', from: 'Omantel', body: 'تم تفعيل خدمة 5G في منطقتك بأعلى سرعة على التردد n78 (3500 MHz). شكراً لاختيارك عمانتل.', date: 'أمس 19:15', unread: true, box: 'inbox' },
-        { id: 's3', from: '1234', body: 'تم تسجيل دخولك بنجاح إلى حساب عمانتل. رقم الطلب: 904218', date: '2026/12/19', unread: false, box: 'inbox' }
-      ],
+      devices: [],
+      sms: [],
       security: {
-        dnsPreset: 'cloudflare', dnsPrimary: '1.1.1.1', dnsSecondary: '1.0.0.1',
+        dnsPreset: 'auto', dnsPrimary: '', dnsSecondary: '',
         vpnProto: 'WireGuard', vpnServer: '', vpnUser: '', vpnKill: false, vpnConnected: false,
-        upnp: true, sipAlg: false, dmz: false, dmzIp: '192.168.8.105', natType: 'fullcone',
-        fwMain: true, fwDos: true, fwPing: true, adBlockOn: true,
+        upnp: true, sipAlg: false, dmz: false, dmzIp: '', natType: 'fullcone',
+        fwMain: true, fwDos: true, fwPing: true, adBlockOn: false,
         lanIp: '192.168.8.1', lanMask: '255.255.255.0', dhcpStart: '192.168.8.100', dhcpEnd: '192.168.8.200',
         dhcpOn: true, ipv6: true, bridge: false, mtu: 1500, ntp: 'Asia/Muscat (GMT+4)'
       },
-      ports: [
-        { id: 'p1', name: 'PlayStation Remote', proto: 'UDP', ext: '8572', ip: '192.168.8.105', intPort: '8572', enabled: true },
-        { id: 'p2', name: 'Camera Stream', proto: 'TCP', ext: '8443', ip: '192.168.8.122', intPort: '443', enabled: false }
-      ],
-      blockedUrls: ['ads.doubleclick.net', 'trackers.example.com'],
-      parental: [
-        { id: 'pr1', name: 'أجهزة الأطفال', devices: ['iPad (غرفة الأطفال)'], schedule: '16:00 - 21:00', safeSearch: true, active: true },
-        { id: 'pr2', name: 'وقت الدراسة والنوم', devices: ['PlayStation 5'], schedule: '07:00 - 15:00', safeSearch: false, active: false }
-      ],
-      autoReboot: { enabled: true, time: '04:00' },
+      ports: [],
+      blockedUrls: [],
+      parental: [],
+      autoReboot: { enabled: false, time: '04:00' },
       logs: [
-        { ts: '14:28:10', lvl: 'INFO', msg: 'تم تشغيل التطبيق بنجاح (وضع التجربة جاهز — اتصل بواي فاي الراوتر للربط الفعلي)' },
-        { ts: '14:28:12', lvl: 'OK', msg: 'تم تحميل ترددات عمانتل (n78 / n41 / n28 + B3 / B40 / B20 / B1 / B7 / B8)' }
+        { ts: new Date().toTimeString().slice(0, 8), lvl: 'INFO', msg: 'تم تشغيل التطبيق (الوضع الحقيقي) — لا توجد بيانات وهمية. اضغط "ربط الراوتر" للاتصال الفعلي.' }
       ]
     };
+  }
+
+  function applyDemoSampleData() {
+    state.demoMode = true;
+    state.liveConnected = false;
+    activeDriver = null;
+    state.quota = { limitGb: 500, usedDlGb: 241.8, usedUlGb: 44.6, renewDays: 12 };
+    state.quick = { dataOn: true, guestOn: false, ledOn: true };
+    state.telemetry = {
+      model: 'Huawei H155-381 (تجريبي)',
+      networkType: '5G NSA',
+      connStatus: 'متصل (محاكاة)',
+      wanIp: '10.142.88.19',
+      uptimeSec: 223420,
+      rsrp: -78, rsrq: -8, sinr: 19.5, rssi: -55,
+      nrRsrp: -82, nrRsrq: -10, nrSinr: 17.2,
+      cqi: 13, mcs: 24,
+      cellId: '409281', pci: '214', earfcn: '1650',
+      band: 'B3', nrBand: 'n78',
+      dlRateMbps: 184.6, ulRateMbps: 42.3, pingMs: 19,
+      tempC: 46, cpuPct: 24, ramPct: 48,
+      fw: '11.0.2.15', hw: 'WL1H155M',
+      imei: '864920051284930', serial: 'H5G-DEMO'
+    };
+    state.wifi = {
+      ...state.wifi,
+      ssid5: 'Omantel-5G-Demo', pass5: 'Oman@2026!5G',
+      ssid24: 'Omantel-2.4G-Demo', pass24: 'Oman@2026!5G',
+      guestSsid: 'Omantel-Guest-Demo', guestPass: 'Welcome2026'
+    };
+    state.devices = [
+      { id: 'd1', name: 'هاتف تجريبي (5GHz)', ip: '192.168.8.101', mac: 'A4:5E:60:11:2B:90', band: '5GHz', rssi: -46, dlMbps: 54.2, ulMbps: 8.4, usageGb: 62.4, blocked: false, speedLimitMbps: 0, priority: 'gaming', staticDhcp: true },
+      { id: 'd2', name: 'PlayStation 5 (تجريبي)', ip: '192.168.8.105', mac: 'BC:9F:E4:22:77:14', band: 'LAN', rssi: 0, dlMbps: 78.6, ulMbps: 14.1, usageGb: 118.2, blocked: false, speedLimitMbps: 0, priority: 'gaming', staticDhcp: true }
+    ];
+    state.sms = [
+      { id: 's1', from: 'Omantel', body: 'رسالة تجريبية: متبقي لديك 213.6 GB من باقة بيتي 5G. رمز التحقق التجريبي: 482910', date: 'محاكاة', unread: true, box: 'inbox' }
+    ];
+    speedHistory = Array.from({ length: 28 }, (_, i) => 140 + Math.sin(i * 0.4) * 35 + Math.random() * 18);
+    rsrpHistory = Array.from({ length: 42 }, (_, i) => -79 + Math.round(Math.sin(i * 0.25) * 3));
+    sinrHistory = Array.from({ length: 42 }, (_, i) => 19 + Math.round(Math.cos(i * 0.3) * 2.5));
+    addLog('WARN', 'تم تفعيل وضع التجربة (بيانات محاكاة للمعاينة فقط)');
   }
 
   function loadState() {
@@ -159,12 +179,13 @@
           cfg: { ...def.cfg, ...(parsed.cfg || {}) },
           quota: { ...def.quota, ...(parsed.quota || {}) },
           quick: { ...def.quick, ...(parsed.quick || {}) },
-          telemetry: { ...def.telemetry, ...(parsed.telemetry || {}) },
+          telemetry: def.telemetry, // Never persist stale telemetry across restarts
           network: { ...def.network, ...(parsed.network || {}), apn: { ...def.network.apn, ...((parsed.network && parsed.network.apn) || {}) }, cellLock: { ...def.network.cellLock, ...((parsed.network && parsed.network.cellLock) || {}) } },
           wifi: { ...def.wifi, ...(parsed.wifi || {}) },
           security: { ...def.security, ...(parsed.security || {}) },
           autoReboot: { ...def.autoReboot, ...(parsed.autoReboot || {}) },
-          liveConnected: false // Always start disconnected until verified
+          liveConnected: false,
+          demoMode: false
         };
       }
     } catch (_) {}
@@ -173,9 +194,9 @@
 
   let state = loadState();
   let activeDriver = null;
-  let speedHistory = Array.from({ length: 28 }, (_, i) => 140 + Math.sin(i * 0.4) * 35 + Math.random() * 18);
-  let rsrpHistory = Array.from({ length: 42 }, (_, i) => -79 + Math.round(Math.sin(i * 0.25) * 3));
-  let sinrHistory = Array.from({ length: 42 }, (_, i) => 19 + Math.round(Math.cos(i * 0.3) * 2.5));
+  let speedHistory = [];
+  let rsrpHistory = [];
+  let sinrHistory = [];
   let channels24 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((ch) => ({ ch, load: ch === 11 ? 18 : Math.round(25 + Math.random() * 68) }));
   let channels5 = [36, 40, 44, 48, 52, 149, 153, 157, 161].map((ch) => ({ ch, load: ch === 149 ? 12 : Math.round(20 + Math.random() * 60) }));
   let audioCtx = null;
@@ -349,62 +370,83 @@
   // ---------------- Rendering Sections ----------------
   function renderHeader() {
     const live = state.liveConnected;
+    const demo = state.demoMode;
     $('hdrDot').className = 'status-dot' + (live ? ' live' : '');
-    $('hdrSub').textContent = `${state.telemetry.model} • ${live ? 'متصل فعلياً' : 'وضع التجربة'}`;
+    $('hdrSub').textContent = live
+      ? `${state.telemetry.model} • متصل فعلياً`
+      : (demo ? `${state.telemetry.model} • وضع التجربة` : 'غير متصل براوتر عمانتل');
     const banner = $('modeBanner');
     banner.classList.toggle('live', live);
     $('modeBannerText').textContent = live
       ? `متصل فعلياً براوتر ${state.cfg.ip} (${state.cfg.vendor.toUpperCase()})`
-      : `وضع التجربة (بيانات محاكاة) — اتصل بشبكة الراوتر للتحكم الفعلي`;
+      : (demo
+        ? `وضع التجربة (بيانات محاكاة للمعاينة فقط)`
+        : `غير متصل — اتصل بواي فاي الراوتر ثم اضغط "ربط الراوتر" لقراءة البيانات الحقيقية`);
     $('modeBannerBtn').textContent = live ? 'إدارة الاتصال' : 'ربط الراوتر';
+    const demoBtn = $('btnSwitchDemo');
+    if (demoBtn) demoBtn.textContent = demo ? 'إيقاف وضع التجربة' : 'تشغيل وضع التجربة';
   }
 
   function renderDashboard() {
     const t = state.telemetry;
+    const liveOrDemo = state.liveConnected || state.demoMode;
     const rq = rsrpQuality(t.rsrp);
     const sq = sinrQuality(t.sinr);
-    $('heroNetType').textContent = t.networkType || '5G NSA';
-    $('heroDlBig').innerHTML = `${Number(t.dlRateMbps || 0).toFixed(1)} <span style="font-size:14px;font-weight:700;">Mbps</span>`;
-    $('heroMeta').textContent = `برج: PCI ${t.pci || '--'} • Cell ${t.cellId || '--'} • IP: ${t.wanIp || '--'} • منذ ${fmtUptime(t.uptimeSec)}`;
-    $('heroDlRate').textContent = `${Number(t.dlRateMbps || 0).toFixed(1)} Mbps`;
-    $('heroUlRate').textContent = `${Number(t.ulRateMbps || 0).toFixed(1)} Mbps`;
-    $('heroSigText').innerHTML = `${rq.label} (<span dir="ltr">${t.rsrp ?? '--'} dBm</span>)`;
+    $('heroNetType').textContent = liveOrDemo ? (t.networkType || '4G/5G') : 'غير متصل';
+    $('heroDlBig').innerHTML = liveOrDemo
+      ? `${Number(t.dlRateMbps || 0).toFixed(1)} <span style="font-size:14px;font-weight:700;">Mbps</span>`
+      : `-- <span style="font-size:14px;font-weight:700;">Mbps</span>`;
+    $('heroMeta').textContent = liveOrDemo
+      ? `برج: PCI ${t.pci || '--'} • Cell ${t.cellId || '--'} • IP: ${t.wanIp || '--'} • منذ ${fmtUptime(t.uptimeSec)}`
+      : `اتصل بواي فاي راوتر عمانتل واضغط "ربط الراوتر" لعرض القراءات الفعلية`;
+    $('heroDlRate').textContent = liveOrDemo ? `${Number(t.dlRateMbps || 0).toFixed(1)} Mbps` : '-- Mbps';
+    $('heroUlRate').textContent = liveOrDemo ? `${Number(t.ulRateMbps || 0).toFixed(1)} Mbps` : '-- Mbps';
+    $('heroSigText').innerHTML = liveOrDemo && t.rsrp != null
+      ? `${rq.label} (<span dir="ltr">${t.rsrp} dBm</span>)`
+      : `بانتظار الاتصال`;
 
     const barsEl = $('heroSigBars');
     barsEl.className = 'sig-bars' + (rq.bars <= 2 ? ' weak' : (rq.bars === 3 ? ' mid' : ''));
     barsEl.querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', i < rq.bars));
 
     const bands = [];
-    if (state.network.nrBands.length && String(t.networkType).includes('5G')) {
-      state.network.nrBands.forEach((b) => bands.push(`NR ${b}`));
+    if (liveOrDemo) {
+      if (state.network.nrBands.length && String(t.networkType).includes('5G')) {
+        state.network.nrBands.forEach((b) => bands.push(`NR ${b}`));
+      }
+      if (t.band) bands.push(`LTE ${t.band}`);
+      else state.network.lteBands.forEach((b) => bands.push(`LTE ${b}`));
     }
-    state.network.lteBands.forEach((b) => bands.push(`LTE ${b}`));
-    $('heroBandsStrip').innerHTML = bands.map((b) => `<span class="pill hero">${esc(b)}</span>`).join('') + `<span class="pill hero">Omantel CA</span>`;
+    $('heroBandsStrip').innerHTML = bands.length
+      ? bands.map((b) => `<span class="pill hero">${esc(b)}</span>`).join('') + `<span class="pill hero">Omantel</span>`
+      : `<span class="pill hero">Huawei / ZTE / Nokia</span><span class="pill hero">Omantel 5G/4G</span>`;
 
-    $('miniRsrp').textContent = `${t.rsrp ?? '--'} dBm`;
+    $('miniRsrp').textContent = t.rsrp != null ? `${t.rsrp} dBm` : '-- dBm';
     $('miniRsrp').className = `stat-value ${rq.cls}`;
-    $('miniRsrpQ').textContent = rq.label;
-    $('miniSinr').textContent = `${t.sinr ?? '--'} dB`;
-    $('miniSinrQ').textContent = sq.label;
-    $('miniRsrq').textContent = `${t.rsrq ?? '--'} dB`;
+    $('miniRsrpQ').textContent = t.rsrp != null ? rq.label : 'غير متصل';
+    $('miniSinr').textContent = t.sinr != null ? `${t.sinr} dB` : '-- dB';
+    $('miniSinrQ').textContent = t.sinr != null ? sq.label : 'غير متصل';
+    $('miniRsrq').textContent = t.rsrq != null ? `${t.rsrq} dB` : '-- dB';
 
     const onlineCount = state.devices.filter((d) => !d.blocked).length;
     const blockedCount = state.devices.filter((d) => d.blocked).length;
-    $('miniDevices').textContent = `${onlineCount} أجهزة`;
+    $('miniDevices').textContent = liveOrDemo ? `${onlineCount} أجهزة` : '--';
     $('miniDevices').style.direction = 'rtl';
-    $('miniDevicesSub').textContent = `${blockedCount} محظور • Wi-Fi 6`;
+    $('miniDevicesSub').textContent = liveOrDemo ? `${blockedCount} محظور` : 'اربط الراوتر للقراءة';
 
     // Quota
     const used = +(state.quota.usedDlGb + state.quota.usedUlGb).toFixed(1);
     const pct = Math.min(100, Math.round((used / Math.max(1, state.quota.limitGb)) * 100));
-    $('quotaUsedText').innerHTML = `<span dir="ltr">${used} GB</span> من <span dir="ltr">${state.quota.limitGb} GB</span>`;
+    $('quotaUsedText').innerHTML = liveOrDemo
+      ? `<span dir="ltr">${used} GB</span> من <span dir="ltr">${state.quota.limitGb} GB</span>`
+      : `بانتظار قراءة الاستهلاك (الحد: <span dir="ltr">${state.quota.limitGb} GB</span>)`;
     $('quotaPctPill').textContent = `${pct}%`;
     const fill = $('quotaFill');
     fill.style.width = `${pct}%`;
     fill.className = 'progress-fill' + (pct >= 90 ? ' danger' : (pct >= 75 ? ' warn' : ''));
-    $('statMonthDl').textContent = `${state.quota.usedDlGb.toFixed(1)} GB`;
-    $('statMonthUl').textContent = `${state.quota.usedUlGb.toFixed(1)} GB`;
-    $('statRenewDays').textContent = `${state.quota.renewDays} يوم`;
+    $('statMonthDl').textContent = liveOrDemo ? `${state.quota.usedDlGb.toFixed(1)} GB` : '--';
+    $('statMonthUl').textContent = liveOrDemo ? `${state.quota.usedUlGb.toFixed(1)} GB` : '--';
+    $('statRenewDays').textContent = state.quota.renewDays > 0 ? `${state.quota.renewDays} يوم` : '--';
     $('statRenewDays').style.direction = 'rtl';
 
     // Quick button states
@@ -413,11 +455,11 @@
     $('qLedToggle').classList.toggle('active', state.quick.ledOn);
 
     // Health
-    $('healthTempPill').textContent = `الحرارة: ${t.tempC}°C`;
-    $('healthTempPill').className = `pill ${t.tempC >= 70 ? 'danger' : (t.tempC >= 58 ? 'warn' : 'ok')}`;
-    $('statCpu').textContent = `${t.cpuPct}%`;
-    $('statRam').textContent = `${t.ramPct}%`;
-    $('statPing').textContent = `${t.pingMs} ms`;
+    $('healthTempPill').textContent = t.tempC != null ? `الحرارة: ${t.tempC}°C` : 'الحرارة: --';
+    $('healthTempPill').className = `pill ${t.tempC == null ? '' : (t.tempC >= 70 ? 'danger' : (t.tempC >= 58 ? 'warn' : 'ok'))}`;
+    $('statCpu').textContent = t.cpuPct != null ? `${t.cpuPct}%` : '--';
+    $('statRam').textContent = t.ramPct != null ? `${t.ramPct}%` : '--';
+    $('statPing').textContent = t.pingMs != null ? `${t.pingMs} ms` : '--';
     $('statFw').textContent = t.fw || '--';
 
     drawSparkline('speedSparkCanvas', speedHistory);
@@ -779,13 +821,21 @@
     const loginRes = await activeDriver.login();
     if (loginRes.ok) {
       state.liveConnected = true;
+      state.demoMode = false;
+      speedHistory = []; rsrpHistory = []; sinrHistory = [];
       addLog('OK', `تم تسجيل الدخول بنجاح إلى ${activeDriver.name}`);
       toast('تم الاتصال بالراوتر فعلياً!', 'ok');
       await pollLiveRouter();
+      try {
+        const [devRes, smsRes] = await Promise.all([activeDriver.fetchDevices(), activeDriver.fetchSms()]);
+        if (devRes && devRes.ok && Array.isArray(devRes.devices)) state.devices = devRes.devices;
+        if (smsRes && smsRes.ok && Array.isArray(smsRes.messages)) state.sms = smsRes.messages;
+      } catch (_) {}
+      renderAll();
     } else {
       state.liveConnected = false;
       addLog('ERROR', `فشل الاتصال: ${loginRes.error || 'تحقق من Wi-Fi وكلمة المرور'}`);
-      toast(loginRes.error || 'تعذر الاتصال — تم البقاء على وضع التجربة', 'err');
+      toast(loginRes.error || 'تعذر الاتصال بالراوتر — تحقق من الواي فاي وكلمة المرور', 'err');
       if (!hasNative()) {
         $('probeResults').innerHTML = `<div class="helper-note warn">ملاحظة: الاتصال المباشر بالـ IP الداخلي (<span class="mono">${esc(state.cfg.ip)}</span>) محظور من المتصفحات العادية بسبب CORS؛ استخدم تطبيق الأندرويد <b>OmantelRouterController.apk</b> للتحكم الفعلي المباشر.</div>`;
       }
@@ -1486,8 +1536,16 @@
     $('btnAutoProbe').onclick = autoProbeRouters;
     $('btnConnectRouter').onclick = connectRealRouter;
     $('btnSwitchDemo').onclick = () => {
-      state.liveConnected = false; activeDriver = null;
-      renderHeader(); toast('تم العودة لوضع التجربة والمحاكاة', '');
+      if (state.demoMode) {
+        state = defaultState();
+        speedHistory = []; rsrpHistory = []; sinrHistory = [];
+        renderAll();
+        toast('تم إيقاف وضع التجربة والعودة للوضع الحقيقي', '');
+      } else {
+        applyDemoSampleData();
+        renderAll();
+        toast('تم تشغيل وضع التجربة (بيانات محاكاة للمعاينة فقط)', 'warn');
+      }
     };
     $('btnStartSpeedTest').onclick = runSpeedTest;
     document.querySelectorAll('[data-ping-target]').forEach((b) => { b.onclick = () => { $('pingHost').value = b.dataset.pingTarget; }; });
@@ -1529,13 +1587,13 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          state = { ...defaultState(), ...parsed, liveConnected: false };
+          state = { ...defaultState(), ...parsed, liveConnected: false, demoMode: false };
           saveState(); renderAll(); toast('تم استيراد النسخة الاحتياطية بنجاح', 'ok');
         } catch (_) { toast('ملف النسخة الاحتياطية غير صالح', 'err'); }
       };
       reader.readAsText(file);
     };
-    $('btnCheckFw').onclick = () => toast(`النظام محدّث على أحدث إصدار متاح (${state.telemetry.fw})`, 'ok');
+    $('btnCheckFw').onclick = () => toast(state.liveConnected ? `الإصدار الحالي: ${state.telemetry.fw}` : 'اربط الراوتر أولاً لفحص إصدار النظام', state.liveConnected ? 'ok' : 'warn');
     $('btnFactoryReset').onclick = () => {
       openModal('تحذير: إعادة ضبط المصنع', `
         <p class="text-danger mb-8"><b>سيتم مسح جميع الإعدادات وكلمات المرور المخصصة!</b></p>
@@ -1564,13 +1622,13 @@
     $('autoRebootTime').onchange = () => { state.autoReboot.time = $('autoRebootTime').value; saveState(); };
   }
 
-  // ---------------- Live Polling / Smooth Demo Telemetry Loop ----------------
+  // ---------------- Live Polling (Simulation ONLY when user enables demoMode) ----------------
   setInterval(() => {
     if (state.liveConnected && activeDriver) {
       pollLiveRouter();
       return;
     }
-    // Realistic smooth demo simulation when not connected to a physical router
+    if (!state.demoMode) return;
     const t = state.telemetry;
     if (state.quick.dataOn) {
       t.dlRateMbps = +(Math.max(12, Math.min(280, t.dlRateMbps + (Math.random() - 0.49) * 22))).toFixed(1);
